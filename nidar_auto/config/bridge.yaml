@@ -1,0 +1,6 @@
+# /scan, /clock, odometry etc. are already bridged by ardupilot_gz_bringup. Only the thermal camera is added here.
+- ros_topic_name: /thermal/image
+  gz_topic_name: /thermal/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
