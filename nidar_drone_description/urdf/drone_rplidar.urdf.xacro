@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="drone_rplidar">
+  <link name="base_link">
+    <inertial><mass value="1.5"/><inertia ixx="0.03" ixy="0" ixz="0" iyy="0.03" iyz="0" izz="0.05"/></inertial>
+    <visual><geometry><box size="0.35 0.35 0.08"/></geometry></visual>
+    <collision><geometry><box size="0.35 0.35 0.08"/></geometry></collision>
+  </link>
+  <gazebo reference="base_link"><gravity>0</gravity></gazebo>
+  <joint name="lidar_pitch_servo_joint" type="revolute">
+    <parent link="base_link"/><child link="rplidar_link"/>
+    <origin xyz="0 0 -0.10" rpy="0 0 0"/><axis xyz="0 1 0"/>
+    <limit lower="-1.5708" upper="1.5708" effort="2.0" velocity="2.5"/>
+    <dynamics damping="0.05" friction="0.01"/>
+  </joint>
+  <link name="rplidar_link">
+    <inertial><mass value="0.19"/><inertia ixx="9.5e-5" ixy="0" ixz="0" iyy="9.5e-5" iyz="0" izz="1.37e-4"/></inertial>
+    <visual><geometry><cylinder radius="0.038" length="0.041"/></geometry></visual>
+  </link>
+  <gazebo reference="rplidar_link">
+    <gravity>0</gravity>
+    <sensor name="rplidar_a2m12" type="gpu_lidar">
+      <topic>/rplidar/scan</topic><gz_frame_id>rplidar_link</gz_frame_id><update_rate>10</update_rate>
+      <lidar>
+        <scan><horizontal><samples>1600</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan>
+        <range><min>0.2</min><max>12.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.015</stddev></noise>
+      </lidar>
+      <always_on>1</always_on><visualize>true</visualize>
+    </sensor>
+  </gazebo>
+  <gazebo>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>lidar_pitch_servo_joint</joint_name><topic>/lidar_servo/cmd_pos</topic><p_gain>5.0</p_gain><i_gain>0.1</i_gain><d_gain>0.2</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <joint_name>lidar_pitch_servo_joint</joint_name><topic>/joint_states</topic>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame><robot_base_frame>base_link</robot_base_frame><dimensions>3</dimensions><tf_topic>/tf</tf_topic>
+    </plugin>
+    <plugin filename="gz-sim-velocity-control-system" name="gz::sim::systems::VelocityControl"><topic>/cmd_vel</topic></plugin>
+  </gazebo>
+</robot>
