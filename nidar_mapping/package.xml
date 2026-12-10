@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nidar_mapping</name>
+  <version>0.1.0</version>
+  <description>Dual-mode 2D SLAM gating and 3D lower-hemisphere point cloud assembler</description>
+  <maintainer email="drone@todo.todo">drone</maintainer>
+  <license>MIT</license>
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_sensor_msgs</depend>
+  <depend>laser_geometry</depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
