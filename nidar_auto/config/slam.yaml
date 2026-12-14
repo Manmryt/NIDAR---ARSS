@@ -1,0 +1,28 @@
+slam_toolbox:
+  ros__parameters:
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    scan_topic: /scan_2d
+    mode: mapping
+    resolution: 0.05
+    max_laser_range: 12.0
+    minimum_time_interval: 0.4
+    transform_publish_period: 0.02
+    map_update_interval: 1.5
+    minimum_travel_distance: 0.25
+    minimum_travel_heading: 0.25
+    use_scan_matching: true
+    use_scan_barycenter: true
+    do_loop_closing: false
+    correlation_search_space_dimension: 0.30
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.05
+    angle_variance_penalty: 1.5
+    distance_variance_penalty: 1.0
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: HuberLoss
