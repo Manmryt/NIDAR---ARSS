@@ -23,16 +23,17 @@ GUIDED, LAND = 4, 9  # ArduCopter mode numbers
 class Mission(Node):
     def __init__(self):
         super().__init__('mission_manager')
-        for k, v in dict(alt=1.0, explore_timeout=900.0, return_timeout=150.0, batt_return=0.25,
-                         output_dir='~/nidar_out', ap_prefix='/ap/v1').items():
+        for k, v in dict(alt=1.0, enter_dist=1.5, enter_speed=0.3, explore_timeout=900.0, return_timeout=150.0, batt_return=0.25,
+                         output_dir='~/nidar_out', ap_prefix='/ap').items():
             self.declare_parameter(k, v)
         self.P = lambda k: self.get_parameter(k).value
         self.out = os.path.expanduser(self.P('output_dir'))
         os.makedirs(self.out, exist_ok=True)
         self.state, self.t_state = 'WAIT_READY', self.now()
         self.fut = self.fut_t = None
-        self.map = self.pose = self.scan_t = self.batt = None
+        self.map = self.pose = self.scan = self.scan_t = self.batt = None
         self.home = None
+        self.enter_start = None
         self.to_sent = False
         self.to_sent_t = 0.0
         self.last_log = 0.0
@@ -51,7 +52,7 @@ class Mission(Node):
         qm = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE)
         self.create_subscription(OccupancyGrid, '/map', lambda m: setattr(self, 'map', m), qm)
         self.create_subscription(PoseStamped, ap + '/pose/filtered', lambda m: setattr(self, 'pose', m), qos_profile_sensor_data)
-        self.create_subscription(LaserScan, '/scan', lambda m: setattr(self, 'scan_t', self.now()), qos_profile_sensor_data)
+        self.create_subscription(LaserScan, '/scan_2d', self.on_scan, qos_profile_sensor_data)
         self.create_subscription(BatteryState, ap + '/battery', lambda m: setattr(self, 'batt', m), qos_profile_sensor_data)
         self.create_subscription(TwistStamped, '/explore/cmd_vel', self.on_ex, 10)
         self.create_subscription(Bool, '/explore/done', lambda m: setattr(self, 'ex_done', m.data), 10)
@@ -60,6 +61,9 @@ class Mission(Node):
 
     def now(self):
         return self.get_clock().now().nanoseconds * 1e-9
+
+    def on_scan(self, m):
+        self.scan, self.scan_t = m, self.now()
 
     def on_ex(self, m):
         self.ex_cmd, self.ex_t = m, self.now()
@@ -90,7 +94,7 @@ class Mission(Node):
         m = TwistStamped()
         m.header.stamp = self.get_clock().now().to_msg()
         m.header.frame_id = 'base_link'
-        m.twist.linear.x, m.twist.linear.y, m.twist.angular.z = vx, vy, wz
+        m.twist.linear.x, m.twist.linear.y, m.twist.angular.z = vx, -vy, wz  # FLU -> FRD
         if hold_alt and self.pose:
             m.twist.linear.z = max(-0.5, min(0.5, 1.0 * (self.P('alt') - self.pose.pose.position.z)))
         self.vel.publish(m)
@@ -143,11 +147,36 @@ class Mission(Node):
             else:
                 since = self.now() - self.to_sent_t
                 if z > self.P('alt') - 0.15 or (z > 0.4 and since > 20):
-                    self.go('EXPLORE')  # z-hold in EXPLORE finishes the climb
+                    self.enter_start = self.xy()
+                    self.go('ENTER_MAZE')
                 elif since > 15 and z < 0.1:
                     self.get_logger().warn('takeoff accepted but drone is not climbing (disarmed/reset?): re-arming')
                     self.to_sent = False
                     self.go('GUIDED')
+        elif s == 'ENTER_MAZE':
+            pos = self.xy()
+            moved = math.hypot(pos[0] - self.enter_start[0], pos[1] - self.enter_start[1]) if (pos and self.enter_start) else 0.0
+            front_min, vy_corr = 99.0, 0.0
+            if self.scan:
+                sc = self.scan
+                l_min = r_min = 99.0
+                for k, rg in enumerate(sc.ranges):
+                    if not math.isfinite(rg) or rg < sc.range_min:
+                        continue
+                    a = sc.angle_min + k * sc.angle_increment
+                    if abs(a) < 0.35:
+                        front_min = min(front_min, rg)
+                    elif 0.5 < a < 2.0:
+                        l_min = min(l_min, rg)
+                    elif -2.0 < a < -0.5:
+                        r_min = min(r_min, rg)
+                if l_min < 1.5 and r_min < 1.5:
+                    vy_corr = max(-0.2, min(0.2, 0.5 * (l_min - r_min)))
+            if moved >= self.P('enter_dist') or front_min < 0.65 or t > 10.0:
+                self.send_vel(0.0, 0.0, 0.0)
+                self.go('EXPLORE')
+            else:
+                self.send_vel(vx=float(self.P('enter_speed')), vy=vy_corr, wz=0.0)
         elif s == 'EXPLORE':
             self.fly_explorer()
             if self.ex_done or t > self.P('explore_timeout') or self.low_battery():

@@ -20,7 +20,7 @@ def generate_launch_description():
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': Command(['xacro ', urdf]), 'use_sim_time': True}]),
         Node(package='ros_gz_sim', executable='create', output='screen',
-             arguments=['-name', 'drone_rplidar', '-topic', 'robot_description', '-x', '4.73', '-y', '-8.25', '-z', '1.2']),
+             arguments=['-name', 'drone_rplidar', '-topic', 'robot_description', '-x', '4.73', '-y', '-8.25', '-z', '1.2', '-Y', '1.5708', '-Y', '1.5708', '-Y', '1.5708']),
         Node(package='ros_gz_bridge', executable='parameter_bridge', output='screen',
              parameters=[{'config_file': bridge, 'use_sim_time': True}]),
         Node(package='nidar_mapping', executable='dual_mode_lidar_node', output='screen',
