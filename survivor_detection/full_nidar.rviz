@@ -1,0 +1,95 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Grid
+      Plane Cell Count: 20
+      Color: 80; 80; 90
+    - Class: rviz_default_plugins/Map
+      Alpha: 0.35
+      Color Scheme: map
+      Draw Behind: true
+      Enabled: true
+      Name: Map2D
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /map
+    - Class: rviz_default_plugins/PointCloud2
+      Alpha: 0.9
+      Autocompute Value Bounds: true
+      Axis: Z
+      Color Transformer: AxisColor
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Value: 1.7
+      Min Value: 0.0
+      Name: Map3D
+      Position Transformer: XYZ
+      Size (m): 0.05
+      Style: Boxes
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /map_3d
+      Use Rainbow: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Survivors
+      Topic:
+        Depth: 10
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /non_wall_markers
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Junctions
+      Topic:
+        Depth: 10
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /junction_markers
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Marker Scale: 0.5
+      Name: DroneTF
+      Show Arrows: false
+      Show Axes: true
+      Show Names: false
+  Enabled: true
+  Global Options:
+    Background Color: 20; 20; 25
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 18.0
+      Focal Point:
+        X: 0.0
+        Y: -1.5
+        Z: 0.4
+      Name: Current View
+      Pitch: 0.78
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz_default_plugins)
+      Yaw: 1.57
